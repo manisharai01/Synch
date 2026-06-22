@@ -7,9 +7,24 @@
 /.idea/workspace.xml
 /.idea/navEditor.xml
 /.idea/assetWizardSettings.xml
+/.idea/compiler.xml
+/.idea/deploymentTargetSelector.xml
+/.idea/vcs.xml
 .DS_Store
+Thumbs.db
 /build
 /captures
 .externalNativeBuild
 .cxx
 local.properties
+
+# VS Code
+.vscode/
+
+# Personal / non-project files
+vervsy/
+
+# Keystore / signing
+*.jks
+*.keystore
+keystore.properties
