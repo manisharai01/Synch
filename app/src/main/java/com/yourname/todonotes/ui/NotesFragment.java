@@ -14,6 +14,7 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputLayout;
@@ -193,7 +194,7 @@ public class NotesFragment extends Fragment {
                     .show();
             return;
         }
-        new AlertDialog.Builder(requireContext())
+        new MaterialAlertDialogBuilder(requireContext())
                 .setTitle("Delete \"" + note.getTitle() + "\"?")
                 .setMessage("Its " + subNotes + (subNotes == 1 ? " sub-note" : " sub-notes")
                         + " will be deleted too.")
@@ -243,7 +244,7 @@ public class NotesFragment extends Fragment {
             dialogTitle = "Edit Note";
         }
 
-        AlertDialog.Builder builder = new AlertDialog.Builder(requireContext())
+        MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(requireContext())
                 .setView(dialogView)
                 .setTitle(dialogTitle)
                 .setPositiveButton(existingNote == null ? "Add" : "Update", null)

@@ -11,6 +11,7 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.StaggeredGridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
@@ -172,7 +173,7 @@ public class IdeasFragment extends Fragment {
             editLabel.setText(selectedLabel);
         }
 
-        AlertDialog.Builder builder = new AlertDialog.Builder(requireContext())
+        MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(requireContext())
                 .setView(dialogView)
                 .setTitle(existingIdea == null ? "Add New Idea" : "Edit Idea")
                 .setPositiveButton(existingIdea == null ? "Add" : "Update", null)

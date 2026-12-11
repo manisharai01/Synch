@@ -12,7 +12,7 @@
     <color name="on_surface">#FF18201D</color>
 
     <!-- Tracker heatmap, GitHub's greens: nothing, then more and more productive time. -->
-    <color name="heat_none">#FFE6EBE8</color>
+    <color name="heat_none">#FFDBE3DF</color>
     <color name="heat_level_1">#FF9BE9A8</color>
     <color name="heat_level_2">#FF40C463</color>
     <color name="heat_level_3">#FF30A14E</color>

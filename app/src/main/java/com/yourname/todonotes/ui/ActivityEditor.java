@@ -7,6 +7,7 @@ import android.widget.EditText;
 import android.widget.RadioGroup;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputLayout;
 import com.yourname.todonotes.R;
 import com.yourname.todonotes.model.ActivityType;
@@ -36,7 +37,7 @@ final class ActivityEditor {
         kindGroup.check(kind == ActivityKind.WASTED ? R.id.radio_wasted
                 : kind == ActivityKind.NEUTRAL ? R.id.radio_neutral : R.id.radio_productive);
 
-        AlertDialog.Builder builder = new AlertDialog.Builder(context)
+        MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(context)
                 .setTitle(existing == null ? "New activity" : "Edit activity")
                 .setView(view)
                 .setPositiveButton(existing == null ? "Add" : "Save", null)
@@ -71,7 +72,7 @@ final class ActivityEditor {
                 ? "It has no logged time."
                 : "Its " + sessions + (sessions == 1 ? " logged session" : " logged sessions")
                         + " will be deleted too, and the heatmap will forget that time.";
-        new AlertDialog.Builder(context)
+        new MaterialAlertDialogBuilder(context)
                 .setTitle("Delete " + activity.getName() + "?")
                 .setMessage(message)
                 .setPositiveButton("Delete", (d, which) -> {

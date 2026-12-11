@@ -14,7 +14,7 @@
 
         <!-- A light top bar with the app's name in brand green, instead of a slab of colour. -->
         <item name="actionBarStyle">@style/Widget.Synch.ActionBar</item>
-        <item name="actionBarTheme">@style/ThemeOverlay.MaterialComponents.ActionBar.Surface</item>
+        <item name="actionBarTheme">@style/ThemeOverlay.Synch.ActionBar</item>
 
         <!-- Status and navigation bars match the bars next to them; their icons stay readable. -->
         <item name="android:statusBarColor">@color/surface</item>
@@ -25,6 +25,9 @@
         <!-- Rounder buttons, chips, text fields and cards. -->
         <item name="shapeAppearanceSmallComponent">@style/ShapeAppearance.Synch.SmallComponent</item>
         <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.Synch.MediumComponent</item>
+
+        <!-- Label filters in Ideas: the chosen one in brand green. -->
+        <item name="chipStyle">@style/Widget.Synch.Chip</item>
     </style>
 
     <style name="Theme.Synch" parent="Base.Theme.Synch" />
@@ -32,6 +35,21 @@
     <style name="Widget.Synch.ActionBar" parent="Widget.MaterialComponents.ActionBar.Surface">
         <item name="titleTextStyle">@style/TextAppearance.Synch.ActionBarTitle</item>
         <item name="elevation">2dp</item>
+    </style>
+
+    <!-- The top bar's toolbar sets its own title colour, which beats the text style's. -->
+    <style name="ThemeOverlay.Synch.ActionBar" parent="ThemeOverlay.MaterialComponents.ActionBar.Surface">
+        <item name="toolbarStyle">@style/Widget.Synch.Toolbar</item>
+    </style>
+
+    <style name="Widget.Synch.Toolbar" parent="Widget.MaterialComponents.Toolbar">
+        <item name="titleTextColor">?attr/colorPrimary</item>
+    </style>
+
+    <style name="Widget.Synch.Chip" parent="Widget.MaterialComponents.Chip.Filter">
+        <item name="chipBackgroundColor">@color/chip_background</item>
+        <item name="android:textColor">@color/chip_text</item>
+        <item name="checkedIconTint">?attr/colorPrimary</item>
     </style>
 
     <style name="TextAppearance.Synch.ActionBarTitle" parent="TextAppearance.MaterialComponents.Headline6">

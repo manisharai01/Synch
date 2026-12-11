@@ -13,6 +13,7 @@ import android.widget.TextView;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.yourname.todonotes.R;
 import com.yourname.todonotes.model.ActivityType;
 import com.yourname.todonotes.model.TimeLog;
@@ -133,7 +134,7 @@ final class TimeLogEditor {
         }
         updateViews();
 
-        AlertDialog.Builder builder = new AlertDialog.Builder(context)
+        MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(context)
                 .setTitle(existing == null ? "Add time" : "Edit session")
                 .setView(view)
                 .setPositiveButton(existing == null ? "Add" : "Save", null)
