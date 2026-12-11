@@ -123,6 +123,54 @@ public class NotesFlowTest {
         assertEquals(1, TestData.db().noteDao().getAllNotes().size());
     }
 
+    @Test
+    public void pencilEditsCancelKeepsAndEditDialogDeletes() {
+        NoteItem chapter = new NoteItem("Chapter", "");
+        chapter.setId((int) TestData.db().noteDao().insertNote(chapter));
+        TestData.db().noteDao().insertNote(new NoteItem("Section", "", chapter.getId()));
+        scenario.recreate();
+
+        // Tapping this card would open its sub-notes; the pencil edits the card itself.
+        onView(allOf(withId(R.id.button_edit_note), withParent(hasDescendant(withText("Chapter")))))
+                .perform(click());
+        onView(withText("Edit Note")).check(matches(isDisplayed()));
+        onView(withId(R.id.edit_note_title)).perform(replaceText("Part one"), closeSoftKeyboard());
+        onView(withId(android.R.id.button1)).perform(click());
+        onView(withText("Part one")).check(matches(isDisplayed()));
+
+        // Cancel on the warning keeps the note and its sub-note.
+        onView(allOf(withId(R.id.button_delete_note), withParent(hasDescendant(withText("Part one")))))
+                .perform(click());
+        onView(withText("Its 1 sub-note will be deleted too.")).check(matches(isDisplayed()));
+        onView(withId(android.R.id.button2)).perform(click());
+        onView(withText("Part one")).check(matches(isDisplayed()));
+        assertEquals(2, TestData.db().noteDao().getAllNotes().size());
+
+        // Delete inside the edit dialog gives the same warning, then deletes both.
+        onView(allOf(withId(R.id.button_edit_note), withParent(hasDescendant(withText("Part one")))))
+                .perform(click());
+        onView(withId(android.R.id.button3)).perform(click());
+        onView(withText("Its 1 sub-note will be deleted too.")).check(matches(isDisplayed()));
+        onView(withId(android.R.id.button1)).perform(click());
+        onView(withText("Part one")).check(doesNotExist());
+        assertEquals(0, TestData.db().noteDao().getAllNotes().size());
+    }
+
+    @Test
+    public void emptyTitleKeepsTheDialogOpenAndSavesNothing() {
+        onView(withId(R.id.fab_add_note)).perform(click());
+        onView(withId(R.id.edit_note_content)).perform(typeText("No title yet"), closeSoftKeyboard());
+        onView(withId(android.R.id.button1)).perform(click());
+
+        onView(withText("Title is required")).check(matches(isDisplayed()));
+        assertEquals(0, TestData.db().noteDao().getAllNotes().size());
+
+        onView(withId(R.id.edit_note_title)).perform(typeText("Ideas for the weekend"), closeSoftKeyboard());
+        onView(withId(android.R.id.button1)).perform(click());
+        onView(withText("Ideas for the weekend")).check(matches(isDisplayed()));
+        assertEquals(1, TestData.db().noteDao().getAllNotes().size());
+    }
+
     private static void addNoteWithFab(String title, String content) {
         onView(withId(R.id.fab_add_note)).perform(click());
         onView(withId(R.id.edit_note_title)).perform(typeText(title), closeSoftKeyboard());

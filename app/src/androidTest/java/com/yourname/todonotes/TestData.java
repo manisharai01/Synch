@@ -10,7 +10,9 @@ import android.graphics.PointF;
 import android.view.InputDevice;
 import android.view.MotionEvent;
 import android.view.View;
+import android.widget.DatePicker;
 import android.widget.TextView;
+import android.widget.TimePicker;
 import androidx.test.core.app.ApplicationProvider;
 import androidx.test.espresso.UiController;
 import androidx.test.espresso.ViewAction;
@@ -49,6 +51,50 @@ public final class TestData {
             @Override
             protected boolean matchesSafely(TextView view) {
                 return (view.getPaintFlags() & Paint.STRIKE_THRU_TEXT_FLAG) != 0;
+            }
+        };
+    }
+
+    /** Sets the clock of a time picker dialog; tap its OK (android.R.id.button1) afterwards. */
+    public static ViewAction setTime(int hour, int minute) {
+        return new ViewAction() {
+            @Override
+            public Matcher<View> getConstraints() {
+                return isAssignableFrom(TimePicker.class);
+            }
+
+            @Override
+            public String getDescription() {
+                return "set the time picker to " + hour + ":" + minute;
+            }
+
+            @Override
+            public void perform(UiController uiController, View view) {
+                TimePicker picker = (TimePicker) view;
+                picker.setHour(hour);
+                picker.setMinute(minute);
+                uiController.loopMainThreadUntilIdle();
+            }
+        };
+    }
+
+    /** Sets the calendar of a date picker dialog; tap its OK (android.R.id.button1) afterwards. */
+    public static ViewAction setDate(LocalDate date) {
+        return new ViewAction() {
+            @Override
+            public Matcher<View> getConstraints() {
+                return isAssignableFrom(DatePicker.class);
+            }
+
+            @Override
+            public String getDescription() {
+                return "set the date picker to " + date;
+            }
+
+            @Override
+            public void perform(UiController uiController, View view) {
+                ((DatePicker) view).updateDate(date.getYear(), date.getMonthValue() - 1, date.getDayOfMonth());
+                uiController.loopMainThreadUntilIdle();
             }
         };
     }

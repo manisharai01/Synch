@@ -96,6 +96,35 @@ public class IdeasFlowTest {
     }
 
     @Test
+    public void allChipShowsEverythingAgain() {
+        addIdea("App idea", "", "work");
+        addIdea("Trip", "", "travel");
+        onView(chip("travel")).perform(click());
+        onView(withText("App idea")).check(doesNotExist());
+
+        onView(chip("All")).perform(click());
+
+        onView(chip("All")).check(matches(isChecked()));
+        onView(withText("App idea")).check(matches(isDisplayed()));
+        onView(withText("Trip")).check(matches(isDisplayed()));
+    }
+
+    @Test
+    public void emptyTitleKeepsTheDialogOpenAndSavesNothing() {
+        onView(withId(R.id.fab_add_idea)).perform(click());
+        onView(withId(R.id.edit_idea_content)).perform(typeText("Only the details"), closeSoftKeyboard());
+        onView(withId(android.R.id.button1)).perform(click());
+
+        onView(withText("Title is required")).check(matches(isDisplayed()));
+        assertEquals(0, TestData.db().ideaDao().getAllIdeas().size());
+
+        onView(withId(R.id.edit_idea_title)).perform(typeText("Now with a title"), closeSoftKeyboard());
+        onView(withId(android.R.id.button1)).perform(click());
+        onView(withText("Now with a title")).check(matches(isDisplayed()));
+        assertEquals(1, TestData.db().ideaDao().getAllIdeas().size());
+    }
+
+    @Test
     public void deleteFromTheEditDialog() {
         addIdea("Throwaway", "", "");
         onView(withText("Throwaway")).perform(click());

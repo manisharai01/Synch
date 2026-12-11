@@ -18,6 +18,7 @@ import static com.yourname.todonotes.TestData.struckThrough;
 import static org.hamcrest.Matchers.allOf;
 import static org.hamcrest.Matchers.not;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import androidx.test.core.app.ActivityScenario;
@@ -86,6 +87,20 @@ public class TodoFlowTest {
 
         onView(withText("Call mum")).check(matches(isDisplayed()));
         assertEquals(1, TestData.db().todoDao().getAllTodos().size());
+    }
+
+    @Test
+    public void untickingMakesItOpenAgain() {
+        TestData.db().todoDao().insertTodo(new TodoItem("Read a chapter", ""));
+        scenario.recreate();
+
+        onView(checkboxOf("Read a chapter")).perform(click());
+        onView(withText("Read a chapter")).check(matches(struckThrough()));
+        onView(checkboxOf("Read a chapter")).perform(click());
+
+        onView(checkboxOf("Read a chapter")).check(matches(not(isChecked())));
+        onView(withText("Read a chapter")).check(matches(not(struckThrough())));
+        assertFalse(TestData.db().todoDao().getAllTodos().get(0).isCompleted());
     }
 
     /** Scrolling used to copy check marks between rows, because recycled rows kept the old listener. */

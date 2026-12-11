@@ -69,13 +69,22 @@ public abstract class AppDatabase extends RoomDatabase {
         return INSTANCE;
     }
 
-    /** Tests only: closes and deletes the database so the next getInstance() starts empty. */
+    /**
+     * Tests only: closes the database, keeping the file, so the next getInstance() reads it back
+     * from storage as it would after the app was closed.
+     */
     @VisibleForTesting
-    public static synchronized void resetForTests(Context context) {
+    public static synchronized void closeForTests() {
         if (INSTANCE != null) {
             INSTANCE.close();
             INSTANCE = null;
         }
+    }
+
+    /** Tests only: closes and deletes the database so the next getInstance() starts empty. */
+    @VisibleForTesting
+    public static synchronized void resetForTests(Context context) {
+        closeForTests();
         context.getApplicationContext().deleteDatabase(NAME);
     }
 }

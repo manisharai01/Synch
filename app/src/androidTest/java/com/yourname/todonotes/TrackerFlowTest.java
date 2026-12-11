@@ -1,5 +1,6 @@
 package com.yourname.todonotes;
 
+import static androidx.test.espresso.Espresso.onData;
 import static androidx.test.espresso.Espresso.onView;
 import static androidx.test.espresso.action.ViewActions.click;
 import static androidx.test.espresso.action.ViewActions.closeSoftKeyboard;
@@ -9,6 +10,8 @@ import static androidx.test.espresso.action.ViewActions.scrollTo;
 import static androidx.test.espresso.action.ViewActions.typeText;
 import static androidx.test.espresso.assertion.ViewAssertions.doesNotExist;
 import static androidx.test.espresso.assertion.ViewAssertions.matches;
+import static androidx.test.espresso.matcher.RootMatchers.isPlatformPopup;
+import static androidx.test.espresso.matcher.ViewMatchers.isAssignableFrom;
 import static androidx.test.espresso.matcher.ViewMatchers.isChecked;
 import static androidx.test.espresso.matcher.ViewMatchers.isDisplayed;
 import static androidx.test.espresso.matcher.ViewMatchers.isEnabled;
@@ -16,13 +19,18 @@ import static androidx.test.espresso.matcher.ViewMatchers.withId;
 import static androidx.test.espresso.matcher.ViewMatchers.withText;
 import static org.hamcrest.Matchers.allOf;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.instanceOf;
+import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.startsWith;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assume.assumeTrue;
 
 import android.view.View;
+import android.widget.DatePicker;
+import android.widget.TimePicker;
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
@@ -33,6 +41,7 @@ import com.yourname.todonotes.tracker.HeatLevel;
 import com.yourname.todonotes.tracker.TrackerSettings;
 import com.yourname.todonotes.ui.HeatmapView;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.ZoneId;
 import java.util.List;
 import org.hamcrest.Matcher;
@@ -46,6 +55,7 @@ import org.junit.runner.RunWith;
 public class TrackerFlowTest {
     private static final String STUDY = "📚 Study";
     private static final String GOSSIP = "🗣️ Gossip";
+    private static final String WORK = "💼 Work";
     private static final String NO_TIMER = "No timer running";
 
     private final ZoneId zone = ZoneId.systemDefault();
@@ -168,6 +178,116 @@ public class TrackerFlowTest {
         onView(withText("Chapter 3")).check(doesNotExist());
         onView(withId(R.id.text_day_status)).check(matches(withText("Not tracked.")));
         assertEquals(0, allLogs().size());
+    }
+
+    @Test
+    public void editASessionsActivityAndEndTime() {
+        LocalDate yesterday = LocalDate.now(zone).minusDays(1);
+        addLog("Study", at(yesterday, 9, 0), at(yesterday, 10, 0));
+        scenario.recreate();
+        onView(withId(R.id.button_prev_day)).perform(scrollTo(), click());
+        onView(allOf(withId(R.id.text_log_title), withText(STUDY + "  ·  1h"))).perform(scrollTo(), click());
+
+        // It was really gossip, and it went on until 12:30.
+        onView(withId(R.id.spinner_log_activity)).perform(click());
+        onData(allOf(is(instanceOf(String.class)), is(GOSSIP))).inRoot(isPlatformPopup()).perform(click());
+        onView(withId(R.id.button_log_to)).perform(click());
+        onView(isAssignableFrom(TimePicker.class)).perform(TestData.setTime(12, 30));
+        onView(withId(android.R.id.button1)).perform(click());
+        onView(withId(R.id.text_log_duration)).check(matches(withText("Duration: 3h 30m")));
+        onView(withId(android.R.id.button1)).perform(click());
+
+        onView(allOf(withId(R.id.text_log_title), withText(GOSSIP + "  ·  3h 30m")))
+                .perform(scrollTo()).check(matches(isDisplayed()));
+        onView(withId(R.id.text_day_status)).check(matches(withText("😬 Bad day: 3h 30m wasted, 0m focused.")));
+        TimeLog log = allLogs().get(0);
+        assertEquals(activityId("Gossip"), log.getActivityId());
+        assertEquals(at(yesterday, 9, 0), log.getStartTime());
+        assertEquals(at(yesterday, 12, 30), log.getEndTime());
+        assertEquals(HeatLevel.BAD, levelOn(yesterday));
+    }
+
+    @Test
+    public void moveASessionToAnotherDay() {
+        LocalDate yesterday = LocalDate.now(zone).minusDays(1);
+        LocalDate threeDaysAgo = yesterday.minusDays(2);
+        addLog("Study", at(yesterday, 9, 0), at(yesterday, 10, 0));
+        scenario.recreate();
+        onView(withId(R.id.button_prev_day)).perform(scrollTo(), click());
+        onView(allOf(withId(R.id.text_log_title), withText(STUDY + "  ·  1h"))).perform(scrollTo(), click());
+
+        onView(withId(R.id.button_log_date)).perform(click());
+        onView(isAssignableFrom(DatePicker.class)).perform(TestData.setDate(threeDaysAgo));
+        onView(withId(android.R.id.button1)).perform(click());
+        onView(withId(android.R.id.button1)).perform(click());
+
+        // Gone from yesterday, there on the day it really happened, at the same times.
+        onView(withId(R.id.text_day_status)).perform(scrollTo()).check(matches(withText("Not tracked.")));
+        onView(withId(R.id.button_prev_day)).perform(scrollTo(), click());
+        onView(withId(R.id.button_prev_day)).perform(click());
+        onView(withId(R.id.text_day_status)).check(matches(withText("Focused 1h of 4h (25% of the goal).")));
+        TimeLog log = allLogs().get(0);
+        assertEquals(at(threeDaysAgo, 9, 0), log.getStartTime());
+        assertEquals(at(threeDaysAgo, 10, 0), log.getEndTime());
+    }
+
+    @Test
+    public void sessionEditorRefusesTimesThatCannotBe() {
+        // Yesterday 09:00 to 09:00 is no time at all.
+        onView(withId(R.id.button_prev_day)).perform(scrollTo(), click());
+        onView(withId(R.id.button_add_log)).perform(scrollTo(), click());
+        onView(withId(R.id.button_log_to)).perform(click());
+        onView(isAssignableFrom(TimePicker.class)).perform(TestData.setTime(9, 0));
+        onView(withId(android.R.id.button1)).perform(click());
+        onView(withId(android.R.id.button1)).perform(click());
+        onView(withId(R.id.text_log_error))
+                .check(matches(withText("Pick an end time different from the start time.")));
+        onView(withId(android.R.id.button2)).perform(click());
+        assertEquals(0, allLogs().size());
+
+        // Today, a session can't start later than now. (Skipped in the last minutes of a day.)
+        assumeTrue(LocalTime.now(zone).isBefore(LocalTime.of(23, 58)));
+        onView(withId(R.id.button_next_day)).perform(scrollTo(), click());
+        onView(withId(R.id.button_add_log)).perform(scrollTo(), click());
+        onView(withId(R.id.button_log_from)).perform(click());
+        onView(isAssignableFrom(TimePicker.class)).perform(TestData.setTime(23, 59));
+        onView(withId(android.R.id.button1)).perform(click());
+        onView(withId(android.R.id.button1)).perform(click());
+        onView(withId(R.id.text_log_error)).check(matches(withText("That starts in the future.")));
+        onView(withId(android.R.id.button2)).perform(click());
+        assertEquals(0, allLogs().size());
+    }
+
+    @Test
+    public void stoppingCanBeUndone() {
+        onView(tile("Study")).perform(click());
+        onView(withId(R.id.button_stop)).perform(click());
+        onView(withId(R.id.text_running_title)).check(matches(withText(NO_TIMER)));
+
+        onView(withText("Undo")).perform(click());
+
+        onView(withId(R.id.text_running_title)).check(matches(withText(STUDY)));
+        List<TimeLog> logs = allLogs();
+        assertEquals(1, logs.size());
+        assertTrue(logs.get(0).isRunning());
+    }
+
+    @Test
+    public void editingARunningTimerKeepsItRunning() {
+        // Started 20 minutes ago. (Started from its tile, the "Started" snackbar would sit over the row.)
+        addLog("Work", System.currentTimeMillis() - 20 * 60_000L, 0);
+        scenario.recreate();
+        onView(allOf(withId(R.id.text_log_title), withText(startsWith(WORK)))).perform(scrollTo(), click());
+
+        // A running session has no end time to pick yet.
+        onView(withId(R.id.button_log_to)).check(matches(allOf(withText("now"), not(isEnabled()))));
+        onView(withId(R.id.edit_log_note)).perform(typeText("Quarterly report"), closeSoftKeyboard());
+        onView(withId(android.R.id.button1)).perform(click());
+
+        onView(withId(R.id.text_running_title)).check(matches(withText(WORK)));
+        TimeLog running = TestData.db().timeLogDao().getRunning();
+        assertEquals("Quarterly report", running.getNote());
+        onView(withText("Quarterly report")).perform(scrollTo()).check(matches(isDisplayed()));
     }
 
     @Test
