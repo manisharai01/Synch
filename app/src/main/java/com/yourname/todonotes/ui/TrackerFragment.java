@@ -21,6 +21,7 @@ import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
+import com.google.android.material.color.MaterialColors;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 import com.google.android.material.snackbar.Snackbar;
 import com.yourname.todonotes.R;
@@ -332,7 +333,10 @@ public class TrackerFragment extends Fragment implements ActivityTileAdapter.Lis
                         .setText(DurationFormat.compact(entry.getValue()));
                 LinearProgressIndicator bar = row.findViewById(R.id.progress_total);
                 bar.setIndicatorColor(activity.getColor());
-                bar.setTrackColor(ColorUtils.setAlphaComponent(activity.getColor(), 0x30));
+                // Opaque: a see-through track shows a darker seam where its rounded end overlaps it.
+                int surface = MaterialColors.getColor(bar, com.google.android.material.R.attr.colorSurface);
+                bar.setTrackColor(ColorUtils.compositeColors(
+                        ColorUtils.setAlphaComponent(activity.getColor(), 0x30), surface));
                 bar.setProgress((int) Math.max(1, entry.getValue() * 1000 / longest));
                 dayTotalsContainer.addView(row);
             }
