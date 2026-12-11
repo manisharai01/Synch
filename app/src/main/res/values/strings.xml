@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">ToDo Notes</string>
+    <string name="app_name">Synch</string>
     <string name="title_todo">To-Do</string>
     <string name="title_ideas">Ideas</string>
     <string name="title_notes">Notes</string>

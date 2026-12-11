@@ -3,17 +3,17 @@
 
     <item
         android:id="@+id/nav_todo"
-        android:icon="@drawable/ic_home_black_24dp"
+        android:icon="@drawable/ic_nav_todo_24dp"
         android:title="@string/title_todo" />
 
     <item
         android:id="@+id/nav_ideas"
-        android:icon="@drawable/ic_dashboard_black_24dp"
+        android:icon="@drawable/ic_nav_ideas_24dp"
         android:title="@string/title_ideas" />
 
     <item
         android:id="@+id/nav_notes"
-        android:icon="@drawable/ic_notifications_black_24dp"
+        android:icon="@drawable/ic_nav_notes_24dp"
         android:title="@string/title_notes" />
 
     <item

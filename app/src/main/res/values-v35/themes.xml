@@ -5,7 +5,7 @@
         Keep the classic layout. This flag stops working once targetSdk is 36: by then the app has
         to apply window insets itself.
     -->
-    <style name="Theme.MyApplication" parent="Base.Theme.MyApplication">
+    <style name="Theme.Synch" parent="Base.Theme.Synch">
         <item name="android:windowOptOutEdgeToEdgeEnforcement">true</item>
     </style>
 </resources>

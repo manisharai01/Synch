@@ -1,21 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="purple_200">#FFBB86FC</color>
-    <color name="purple_500">#FF6200EE</color>
-    <color name="purple_700">#FF3700B3</color>
-    <color name="teal_200">#FF03DAC5</color>
-    <color name="teal_700">#FF018786</color>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
+    <!-- Synch brand, from the logo: deep teal to green. values-night has the dark-mode versions. -->
+    <color name="primary">#FF0E7058</color>
+    <color name="primary_dark">#FF0A5444</color>
+    <color name="on_primary">#FFFFFFFF</color>
+    <color name="secondary">#FF14916B</color>
+    <color name="on_secondary">#FFFFFFFF</color>
+    <!-- Pages are a faint green-grey so the white cards on them stand out. -->
+    <color name="background">#FFF2F6F4</color>
+    <color name="surface">#FFFFFFFF</color>
+    <color name="on_surface">#FF18201D</color>
 
     <!-- Tracker heatmap, GitHub's greens: nothing, then more and more productive time. -->
-    <color name="heat_none">#FFEBEDF0</color>
+    <color name="heat_none">#FFE6EBE8</color>
     <color name="heat_level_1">#FF9BE9A8</color>
     <color name="heat_level_2">#FF40C463</color>
     <color name="heat_level_3">#FF30A14E</color>
     <color name="heat_level_4">#FF216E39</color>
     <!-- A bad day: more time wasted than productive, or nothing productive at all. -->
     <color name="heat_bad">#FFE5534B</color>
-    <color name="heat_today_outline">#FF6200EE</color>
+    <!-- Amber, so today stands out among the greens. -->
+    <color name="heat_today_outline">#FFE39B0B</color>
     <color name="heat_selected_outline">#FF1F2328</color>
 </resources>

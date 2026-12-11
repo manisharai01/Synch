@@ -56,7 +56,6 @@
         android:layout_gravity="bottom|end"
         android:layout_margin="16dp"
         android:contentDescription="Add note"
-        android:src="@android:drawable/ic_input_add"
-        app:backgroundTint="@android:color/holo_green_light" />
+        android:src="@drawable/ic_add_24dp" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

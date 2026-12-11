@@ -1,12 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Synch brand in dark mode: lighter greens, dark text on them. -->
+    <color name="primary">#FF64D3AF</color>
+    <color name="primary_dark">#FF0E7058</color>
+    <color name="on_primary">#FF00382A</color>
+    <color name="secondary">#FF4FC89B</color>
+    <color name="on_secondary">#FF00291E</color>
+    <color name="background">#FF0D1211</color>
+    <color name="surface">#FF141A18</color>
+    <color name="on_surface">#FFE2E8E5</color>
+
     <!-- Tracker heatmap in dark mode, GitHub's dark greens. -->
-    <color name="heat_none">#FF2D333B</color>
+    <color name="heat_none">#FF26302C</color>
     <color name="heat_level_1">#FF0E4429</color>
     <color name="heat_level_2">#FF006D32</color>
     <color name="heat_level_3">#FF26A641</color>
     <color name="heat_level_4">#FF39D353</color>
     <color name="heat_bad">#FFDA3633</color>
-    <color name="heat_today_outline">#FFBB86FC</color>
+    <color name="heat_today_outline">#FFF2C14E</color>
     <color name="heat_selected_outline">#FFF0F6FC</color>
 </resources>

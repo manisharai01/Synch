@@ -237,7 +237,7 @@ public class TrackerFragment extends Fragment implements ActivityTileAdapter.Lis
         stopButton.setVisibility(View.VISIBLE);
         runningCard.setStrokeWidth(dp(2));
         runningCard.setStrokeColor(activity == null
-                ? ContextCompat.getColor(requireContext(), R.color.purple_500) : activity.getColor());
+                ? ContextCompat.getColor(requireContext(), R.color.primary) : activity.getColor());
     }
 
     private void bindToday(long goalMs, LocalDate start) {

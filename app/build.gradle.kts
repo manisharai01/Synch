@@ -13,16 +13,24 @@ val keystoreProperties = Properties().apply {
     }
 }
 
+// APKs come out as Synch-debug.apk and Synch-release.apk.
+base {
+    archivesName.set("Synch")
+}
+
 android {
     namespace = "com.yourname.todonotes"
     compileSdk = 35
 
     defaultConfig {
+        // Keep this id even though the app is called Synch now: phones tell apps apart by it,
+        // so a new id would install as a different app and leave everyone's data behind.
         applicationId = "com.yourname.todonotes"
         minSdk = 24
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
+        // Raise versionCode for every APK you hand out; Android installs it over the old one.
+        versionCode = 2
+        versionName = "1.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
