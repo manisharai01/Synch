@@ -7,4 +7,15 @@
     <color name="teal_700">#FF018786</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!-- Tracker heatmap, GitHub's greens: nothing, then more and more productive time. -->
+    <color name="heat_none">#FFEBEDF0</color>
+    <color name="heat_level_1">#FF9BE9A8</color>
+    <color name="heat_level_2">#FF40C463</color>
+    <color name="heat_level_3">#FF30A14E</color>
+    <color name="heat_level_4">#FF216E39</color>
+    <!-- A bad day: more time wasted than productive, or nothing productive at all. -->
+    <color name="heat_bad">#FFE5534B</color>
+    <color name="heat_today_outline">#FF6200EE</color>
+    <color name="heat_selected_outline">#FF1F2328</color>
 </resources>

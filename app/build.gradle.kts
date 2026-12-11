@@ -14,6 +14,18 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // Room writes each database version's schema here. MigrationTest reads them
+        // to check that upgrading keeps people's existing to-dos, ideas and notes.
+        javaCompileOptions {
+            annotationProcessorOptions {
+                arguments["room.schemaLocation"] = "$projectDir/schemas"
+            }
+        }
+    }
+
+    sourceSets {
+        getByName("androidTest").assets.srcDir("$projectDir/schemas")
     }
 
     buildTypes {
@@ -26,15 +38,20 @@ android {
         }
     }
     compileOptions {
+        // java.time (LocalDate etc.) for the tracker's day maths, on Android 7 too.
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
     buildFeatures {
         viewBinding = true
     }
-    lintOptions {
-        isAbortOnError = false
-        isCheckReleaseBuilds = false
+    testOptions {
+        animationsDisabled = true
+    }
+    lint {
+        abortOnError = false
+        checkReleaseBuilds = false
     }
 }
 
@@ -60,8 +77,12 @@ dependencies {
     
     // Coordinator Layout
     implementation("androidx.coordinatorlayout:coordinatorlayout:1.2.0")
-    
+
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+
     testImplementation(libs.junit)
     androidTestImplementation(libs.ext.junit)
     androidTestImplementation(libs.espresso.core)
+    androidTestImplementation("androidx.test:rules:1.6.1")
+    androidTestImplementation("androidx.room:room-testing:2.6.1")
 }

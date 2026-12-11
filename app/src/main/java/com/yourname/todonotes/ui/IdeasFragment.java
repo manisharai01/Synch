@@ -5,9 +5,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ArrayAdapter;
 import android.widget.EditText;
-import android.widget.Spinner;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
@@ -16,6 +14,8 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
+import com.google.android.material.snackbar.Snackbar;
+import com.google.android.material.textfield.TextInputLayout;
 import com.yourname.todonotes.R;
 import com.yourname.todonotes.adapter.IdeasAdapter;
 import com.yourname.todonotes.db.AppDatabase;
@@ -24,7 +24,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class IdeasFragment extends Fragment {
-    
+
     private RecyclerView recyclerView;
     private IdeasAdapter adapter;
     private List<IdeaItem> ideaList;
@@ -37,20 +37,19 @@ public class IdeasFragment extends Fragment {
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_ideas, container, false);
-        
+
         recyclerView = view.findViewById(R.id.recycler_view_ideas);
         fabAdd = view.findViewById(R.id.fab_add_idea);
         chipGroupLabels = view.findViewById(R.id.chip_group_labels);
-        
+
         database = AppDatabase.getInstance(getContext());
         ideaList = new ArrayList<>();
-        
+
         setupRecyclerView();
-        setupLabelChips();
-        loadIdeas();
-        
+        refresh();
+
         fabAdd.setOnClickListener(v -> showAddIdeaDialog());
-        
+
         return view;
     }
 
@@ -64,21 +63,31 @@ public class IdeasFragment extends Fragment {
 
             @Override
             public void onIdeaDelete(IdeaItem ideaItem) {
-                database.ideaDao().deleteIdea(ideaItem);
-                loadIdeas();
-                setupLabelChips();
+                deleteIdea(ideaItem);
             }
         });
-        
+
         // Staggered grid for sticky note effect
         StaggeredGridLayoutManager layoutManager = new StaggeredGridLayoutManager(2, StaggeredGridLayoutManager.VERTICAL);
         recyclerView.setLayoutManager(layoutManager);
         recyclerView.setAdapter(adapter);
     }
 
-    private void setupLabelChips() {
+    /** Rebuilds the label chips and the list. Call after any change to the ideas. */
+    private void refresh() {
+        List<String> labels = database.ideaDao().getAllLabels();
+        // The label being filtered on may be gone (its last idea deleted or relabelled):
+        // fall back to "All" rather than showing an empty list with no chip selected.
+        if (selectedLabel != null && !labels.contains(selectedLabel)) {
+            selectedLabel = null;
+        }
+        setupLabelChips(labels);
+        loadIdeas();
+    }
+
+    private void setupLabelChips(List<String> labels) {
         chipGroupLabels.removeAllViews();
-        
+
         // Add "All" chip
         Chip allChip = new Chip(getContext());
         allChip.setText("All");
@@ -90,9 +99,8 @@ public class IdeasFragment extends Fragment {
             updateChipSelection();
         });
         chipGroupLabels.addView(allChip);
-        
+
         // Add label chips
-        List<String> labels = database.ideaDao().getAllLabels();
         for (String label : labels) {
             Chip chip = new Chip(getContext());
             chip.setText(label);
@@ -128,6 +136,17 @@ public class IdeasFragment extends Fragment {
         adapter.notifyDataSetChanged();
     }
 
+    private void deleteIdea(IdeaItem ideaItem) {
+        database.ideaDao().deleteIdea(ideaItem);
+        refresh();
+        Snackbar.make(recyclerView, "Idea deleted", Snackbar.LENGTH_LONG)
+                .setAction("Undo", v -> {
+                    database.ideaDao().insertIdea(ideaItem);
+                    refresh();
+                })
+                .show();
+    }
+
     private void showAddIdeaDialog() {
         showIdeaDialog(null);
     }
@@ -137,50 +156,53 @@ public class IdeasFragment extends Fragment {
     }
 
     private void showIdeaDialog(IdeaItem existingIdea) {
-        AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
         View dialogView = LayoutInflater.from(getContext()).inflate(R.layout.dialog_add_idea, null);
-        
+
+        TextInputLayout titleLayout = dialogView.findViewById(R.id.layout_idea_title);
         EditText editTitle = dialogView.findViewById(R.id.edit_idea_title);
         EditText editContent = dialogView.findViewById(R.id.edit_idea_content);
         EditText editLabel = dialogView.findViewById(R.id.edit_idea_label);
-        
+
         if (existingIdea != null) {
             editTitle.setText(existingIdea.getTitle());
             editContent.setText(existingIdea.getContent());
             editLabel.setText(existingIdea.getLabel());
+        } else if (selectedLabel != null) {
+            // Adding while filtered on a label: start the new idea in that label.
+            editLabel.setText(selectedLabel);
         }
-        
-        builder.setView(dialogView)
+
+        AlertDialog.Builder builder = new AlertDialog.Builder(requireContext())
+                .setView(dialogView)
                 .setTitle(existingIdea == null ? "Add New Idea" : "Edit Idea")
-                .setPositiveButton(existingIdea == null ? "Add" : "Update", (dialog, which) -> {
-                    String title = editTitle.getText().toString().trim();
-                    String content = editContent.getText().toString().trim();
-                    String label = editLabel.getText().toString().trim();
-                    
-                    if (!title.isEmpty()) {
-                        if (existingIdea == null) {
-                            IdeaItem ideaItem = new IdeaItem(title, content, label);
-                            database.ideaDao().insertIdea(ideaItem);
-                        } else {
-                            existingIdea.setTitle(title);
-                            existingIdea.setContent(content);
-                            existingIdea.setLabel(label);
-                            database.ideaDao().updateIdea(existingIdea);
-                        }
-                        loadIdeas();
-                        setupLabelChips();
-                    }
-                })
+                .setPositiveButton(existingIdea == null ? "Add" : "Update", null)
                 .setNegativeButton("Cancel", null);
-        
+
         if (existingIdea != null) {
-            builder.setNeutralButton("Delete", (dialog, which) -> {
-                database.ideaDao().deleteIdea(existingIdea);
-                loadIdeas();
-                setupLabelChips();
-            });
+            builder.setNeutralButton("Delete", (dialog, which) -> deleteIdea(existingIdea));
         }
-        
-        builder.show();
+
+        AlertDialog dialog = builder.create();
+        // Set after show() so that an empty title keeps the dialog open instead of losing the input.
+        dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            String title = editTitle.getText().toString().trim();
+            String content = editContent.getText().toString().trim();
+            String label = editLabel.getText().toString().trim();
+            if (title.isEmpty()) {
+                titleLayout.setError("Title is required");
+                return;
+            }
+            if (existingIdea == null) {
+                database.ideaDao().insertIdea(new IdeaItem(title, content, label));
+            } else {
+                existingIdea.setTitle(title);
+                existingIdea.setContent(content);
+                existingIdea.setLabel(label);
+                database.ideaDao().updateIdea(existingIdea);
+            }
+            refresh();
+            dialog.dismiss();
+        }));
+        dialog.show();
     }
 }

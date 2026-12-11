@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tracker heatmap in dark mode, GitHub's dark greens. -->
+    <color name="heat_none">#FF2D333B</color>
+    <color name="heat_level_1">#FF0E4429</color>
+    <color name="heat_level_2">#FF006D32</color>
+    <color name="heat_level_3">#FF26A641</color>
+    <color name="heat_level_4">#FF39D353</color>
+    <color name="heat_bad">#FFDA3633</color>
+    <color name="heat_today_outline">#FFBB86FC</color>
+    <color name="heat_selected_outline">#FFF0F6FC</color>
+</resources>

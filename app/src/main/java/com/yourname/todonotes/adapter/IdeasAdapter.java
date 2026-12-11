@@ -47,7 +47,9 @@ public class IdeasAdapter extends RecyclerView.Adapter<IdeasAdapter.IdeaViewHold
     @Override
     public void onBindViewHolder(@NonNull IdeaViewHolder holder, int position) {
         IdeaItem ideaItem = ideaList.get(position);
-        holder.bind(ideaItem, listener, stickyNoteColors[position % stickyNoteColors.length]);
+        // Colour by id, not position, so a note keeps its colour when others are added or deleted.
+        int color = stickyNoteColors[Math.floorMod(ideaItem.getId(), stickyNoteColors.length)];
+        holder.bind(ideaItem, listener, color);
     }
 
     @Override

@@ -1,0 +1,11 @@
+<resources>
+    <!--
+        Android 15 and later draw apps targeting SDK 35 edge to edge, which put the top of every
+        tab (the first to-do, idea, note or the running timer) under the status bar and action bar.
+        Keep the classic layout. This flag stops working once targetSdk is 36: by then the app has
+        to apply window insets itself.
+    -->
+    <style name="Theme.MyApplication" parent="Base.Theme.MyApplication">
+        <item name="android:windowOptOutEdgeToEdgeEnforcement">true</item>
+    </style>
+</resources>

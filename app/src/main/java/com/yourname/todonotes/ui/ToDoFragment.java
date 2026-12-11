@@ -12,6 +12,8 @@ import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
+import com.google.android.material.snackbar.Snackbar;
+import com.google.android.material.textfield.TextInputLayout;
 import com.yourname.todonotes.R;
 import com.yourname.todonotes.adapter.TodoAdapter;
 import com.yourname.todonotes.db.AppDatabase;
@@ -20,7 +22,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class ToDoFragment extends Fragment {
-    
+
     private RecyclerView recyclerView;
     private TodoAdapter adapter;
     private List<TodoItem> todoList;
@@ -31,18 +33,18 @@ public class ToDoFragment extends Fragment {
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_todo, container, false);
-        
+
         recyclerView = view.findViewById(R.id.recycler_view_todos);
         fabAdd = view.findViewById(R.id.fab_add_todo);
-        
+
         database = AppDatabase.getInstance(getContext());
         todoList = new ArrayList<>();
-        
+
         setupRecyclerView();
         loadTodos();
-        
+
         fabAdd.setOnClickListener(v -> showAddTodoDialog());
-        
+
         return view;
     }
 
@@ -63,9 +65,15 @@ public class ToDoFragment extends Fragment {
             public void onTodoDelete(TodoItem todoItem) {
                 database.todoDao().deleteTodo(todoItem);
                 loadTodos();
+                Snackbar.make(recyclerView, "To-do deleted", Snackbar.LENGTH_LONG)
+                        .setAction("Undo", v -> {
+                            database.todoDao().insertTodo(todoItem);
+                            loadTodos();
+                        })
+                        .show();
             }
         });
-        
+
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         recyclerView.setAdapter(adapter);
     }
@@ -77,25 +85,30 @@ public class ToDoFragment extends Fragment {
     }
 
     private void showAddTodoDialog() {
-        AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
         View dialogView = LayoutInflater.from(getContext()).inflate(R.layout.dialog_add_todo, null);
-        
+
+        TextInputLayout titleLayout = dialogView.findViewById(R.id.layout_todo_title);
         EditText editTitle = dialogView.findViewById(R.id.edit_todo_title);
         EditText editDescription = dialogView.findViewById(R.id.edit_todo_description);
-        
-        builder.setView(dialogView)
+
+        AlertDialog dialog = new AlertDialog.Builder(requireContext())
+                .setView(dialogView)
                 .setTitle("Add New Todo")
-                .setPositiveButton("Add", (dialog, which) -> {
-                    String title = editTitle.getText().toString().trim();
-                    String description = editDescription.getText().toString().trim();
-                    
-                    if (!title.isEmpty()) {
-                        TodoItem todoItem = new TodoItem(title, description);
-                        database.todoDao().insertTodo(todoItem);
-                        loadTodos();
-                    }
-                })
+                .setPositiveButton("Add", null)
                 .setNegativeButton("Cancel", null)
-                .show();
+                .create();
+        // Set after show() so that an empty title keeps the dialog open instead of losing the input.
+        dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            String title = editTitle.getText().toString().trim();
+            String description = editDescription.getText().toString().trim();
+            if (title.isEmpty()) {
+                titleLayout.setError("Title is required");
+                return;
+            }
+            database.todoDao().insertTodo(new TodoItem(title, description));
+            loadTodos();
+            dialog.dismiss();
+        }));
+        dialog.show();
     }
 }

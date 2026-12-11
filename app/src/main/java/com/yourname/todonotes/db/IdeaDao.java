@@ -16,7 +16,8 @@ public interface IdeaDao {
     @Query("SELECT * FROM idea_items WHERE label = :label ORDER BY createdAt DESC")
     List<IdeaItem> getIdeasByLabel(String label);
 
-    @Query("SELECT DISTINCT label FROM idea_items WHERE label IS NOT NULL AND label != ''")
+    @Query("SELECT DISTINCT label FROM idea_items WHERE label IS NOT NULL AND label != '' "
+            + "ORDER BY label COLLATE NOCASE")
     List<String> getAllLabels();
 
     @Insert

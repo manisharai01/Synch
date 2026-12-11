@@ -3,4 +3,33 @@
     <string name="title_todo">To-Do</string>
     <string name="title_ideas">Ideas</string>
     <string name="title_notes">Notes</string>
+    <string name="title_tracker">Tracker</string>
+
+    <!-- Tracker -->
+    <string name="tracker_no_timer">No timer running</string>
+    <string name="tracker_no_timer_hint">Tap an activity below to start its timer.</string>
+    <string name="tracker_stop">Stop</string>
+    <string name="tracker_activities_title">Start a timer</string>
+    <string name="tracker_activities_hint">Tap to start or stop. Long-press to edit.</string>
+    <string name="tracker_heatmap_title">Your year</string>
+    <string name="tracker_heatmap_description">Heatmap of the past year. Tap a day to see its log.</string>
+    <string name="tracker_less">Less</string>
+    <string name="tracker_more">More</string>
+    <string name="tracker_bad_day">Bad day</string>
+    <string name="tracker_previous_day">Previous day</string>
+    <string name="tracker_next_day">Next day</string>
+    <string name="tracker_sessions_title">Sessions</string>
+    <string name="tracker_no_sessions">Nothing logged on this day.</string>
+    <string name="tracker_add_time">Add time manually</string>
+    <string name="tracker_add_activity">Add</string>
+    <string name="tracker_activity_name">Name</string>
+    <string name="tracker_activity_emoji">Emoji (optional)</string>
+    <string name="tracker_kind_productive">Productive: counts toward your goal</string>
+    <string name="tracker_kind_neutral">Neutral: just tracked (sleep, food…)</string>
+    <string name="tracker_kind_wasted">Time-waster: counts against you</string>
+    <string name="tracker_log_activity">Activity</string>
+    <string name="tracker_log_date">Date</string>
+    <string name="tracker_log_from">From</string>
+    <string name="tracker_log_to">To</string>
+    <string name="tracker_log_note">Note (optional)</string>
 </resources>

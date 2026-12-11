@@ -1,5 +1,6 @@
 package com.yourname.todonotes.adapter;
 
+import android.graphics.Paint;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -13,7 +14,7 @@ import com.yourname.todonotes.model.TodoItem;
 import java.util.List;
 
 public class TodoAdapter extends RecyclerView.Adapter<TodoAdapter.TodoViewHolder> {
-    
+
     private List<TodoItem> todoList;
     private OnTodoClickListener listener;
 
@@ -62,19 +63,19 @@ public class TodoAdapter extends RecyclerView.Adapter<TodoAdapter.TodoViewHolder
 
         public void bind(TodoItem todoItem, OnTodoClickListener listener) {
             textTitle.setText(todoItem.getTitle());
-            textDescription.setText(todoItem.getDescription());
+            String description = todoItem.getDescription();
+            textDescription.setText(description);
+            textDescription.setVisibility(
+                    description == null || description.isEmpty() ? View.GONE : View.VISIBLE);
+
+            // Drop the previous item's listener before setChecked(): on a recycled row it would
+            // otherwise save this row's state onto the to-do the row showed before.
+            checkBox.setOnCheckedChangeListener(null);
             checkBox.setChecked(todoItem.isCompleted());
-            
-            // Apply strikethrough effect if completed
-            if (todoItem.isCompleted()) {
-                textTitle.setPaintFlags(textTitle.getPaintFlags() | android.graphics.Paint.STRIKE_THRU_TEXT_FLAG);
-                textDescription.setPaintFlags(textDescription.getPaintFlags() | android.graphics.Paint.STRIKE_THRU_TEXT_FLAG);
-            } else {
-                textTitle.setPaintFlags(textTitle.getPaintFlags() & (~android.graphics.Paint.STRIKE_THRU_TEXT_FLAG));
-                textDescription.setPaintFlags(textDescription.getPaintFlags() & (~android.graphics.Paint.STRIKE_THRU_TEXT_FLAG));
-            }
+            showCompleted(todoItem.isCompleted());
 
             checkBox.setOnCheckedChangeListener((buttonView, isChecked) -> {
+                showCompleted(isChecked);
                 if (listener != null) {
                     listener.onTodoCheckChanged(todoItem, isChecked);
                 }
@@ -91,6 +92,18 @@ public class TodoAdapter extends RecyclerView.Adapter<TodoAdapter.TodoViewHolder
                     listener.onTodoClick(todoItem);
                 }
             });
+        }
+
+        /** Strikes the text through when done, right away rather than on the next reload. */
+        private void showCompleted(boolean completed) {
+            if (completed) {
+                textTitle.setPaintFlags(textTitle.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
+                textDescription.setPaintFlags(textDescription.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
+            } else {
+                textTitle.setPaintFlags(textTitle.getPaintFlags() & ~Paint.STRIKE_THRU_TEXT_FLAG);
+                textDescription.setPaintFlags(textDescription.getPaintFlags() & ~Paint.STRIKE_THRU_TEXT_FLAG);
+            }
+            itemView.setAlpha(completed ? 0.6f : 1f);
         }
     }
 }

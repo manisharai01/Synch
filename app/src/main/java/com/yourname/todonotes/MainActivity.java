@@ -7,6 +7,7 @@ import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.yourname.todonotes.ui.ToDoFragment;
 import com.yourname.todonotes.ui.IdeasFragment;
 import com.yourname.todonotes.ui.NotesFragment;
+import com.yourname.todonotes.ui.TrackerFragment;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -34,6 +35,8 @@ public class MainActivity extends AppCompatActivity {
                 selectedFragment = new IdeasFragment();
             } else if (itemId == R.id.nav_notes) {
                 selectedFragment = new NotesFragment();
+            } else if (itemId == R.id.nav_tracker) {
+                selectedFragment = new TrackerFragment();
             }
 
             if (selectedFragment != null) {
